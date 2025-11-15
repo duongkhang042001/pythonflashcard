@@ -1,0 +1,29 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        volumes:
+            - .:/app
+        ports:
+            - "8000:8000"
+        environment:
+            - APP_ENV=development
+            - DATABASE_URL=postgresql://admin:Abc123@160.191.88.194:5432/flashcard
+        restart: always
+        command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+    frontend:
+        build:
+            context: ./ui-ver1
+            dockerfile: Dockerfile
+        ports:
+            - "5173:5173"
+        volumes:
+            - ./ui-ver1:/app
+            - /app/node_modules
+        environment:
+            - VITE_API_BASE=http://app:8000
+        depends_on:
+            - app
+        command: npm run dev

@@ -1,0 +1,36 @@
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        volumes:
+            - .:/app
+        ports:
+            - "8000:8000"
+        environment:
+            - APP_ENV=development
+            - DATABASE_URL=postgresql://admin:Abc123@160.191.88.194:5432/flashcard
+            - JWT_SECRET_KEY=your-super-secret-key
+            - JWT_ALGORITHM=HS256
+            - ACCESS_TOKEN_EXPIRE_MINUTES=10000
+            - GOOGLE_CLIENT_ID=92392628173-nqtumaabk5lrmaqd5s71ik5n0stb4623.apps.googleusercontent.com
+            - GOOGLE_CLIENT_SECRET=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
+            - GOOGLE_REDIRECT_URI=http://localhost:5173/auth/callback
+
+        restart: always
+        command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+
+    frontend:
+        build:
+            context: ./ui-dev
+            dockerfile: Dockerfile
+        ports:
+            - "5173:5173"
+        volumes:
+            - ./ui-dev:/app
+            - /app/node_modules
+        environment:
+            - API_URL=http://app:8000
+        depends_on:
+            - app
+        command: npm run dev
